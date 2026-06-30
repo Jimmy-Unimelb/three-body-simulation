@@ -1,0 +1,12 @@
+.DS_Store
+
+# Local environment
+.env
+.env.*
+
+# Dependencies and builds
+node_modules/
+dist/
+
+# Local Codex planning artifacts
+.superpowers/

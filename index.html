@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Three-Body Simulation System</title>
+  <link rel="stylesheet" href="./src/styles.css">
+  <script>
+    const openedAsFile = window.location.protocol === 'file:';
+    const openedBuiltFile = /\/dist\/index\.html$/.test(window.location.pathname);
+    if (openedAsFile && !openedBuiltFile) {
+      document.documentElement.classList.add('file-mode');
+    }
+  </script>
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <div id="app">
+    <section id="file-open-warning" class="file-open-warning" role="alert">
+      <strong>You opened the source file directly, so the 3D scene will not start.</strong>
+      <p>Double-click <code>open.command</code> in this folder, or run the local development server and open <code>http://127.0.0.1:5173/</code>.</p>
+      <p>If you already ran a build, you can also open <a href="./dist/index.html">dist/index.html</a>.</p>
+    </section>
+
+    <section class="hud" aria-label="Three-body simulation control panel">
+      <div class="hud-header">
+        <div class="hud-title-row">
+          <h1>3D Three-Body Simulator</h1>
+          <label class="language-pill">
+            <span id="language-label" class="sr-only">Language</span>
+            <select id="language-select" aria-label="Language">
+              <option value="en" selected>EN</option>
+              <option value="zh">中文</option>
+              <option value="es">ES</option>
+              <option value="ko">KO</option>
+              <option value="ja">JA</option>
+            </select>
+          </label>
+        </div>
+        <p id="status">Running · drag to rotate, scroll to zoom</p>
+      </div>
+
+      <label class="control-row">
+        <span>Body A mass <output id="mass-a-value" for="mass-a">1.00</output></span>
+        <input id="mass-a" type="range" min="0.2" max="6" step="0.05" value="1.6">
+      </label>
+      <label class="control-row">
+        <span>Body B mass <output id="mass-b-value" for="mass-b">1.00</output></span>
+        <input id="mass-b" type="range" min="0.2" max="6" step="0.05" value="1.1">
+      </label>
+      <label class="control-row">
+        <span>Body C mass <output id="mass-c-value" for="mass-c">1.00</output></span>
+        <input id="mass-c" type="range" min="0.2" max="6" step="0.05" value="0.9">
+      </label>
+      <label class="control-row">
+        <span>Speed <output id="speed-value" for="speed">1.0x</output></span>
+        <input id="speed" type="range" min="0" max="8" step="0.1" value="1">
+      </label>
+      <label class="control-row">
+        <span>Trail length <output id="trail-length-value" for="trail-length">420</output></span>
+        <input id="trail-length" type="range" min="80" max="1200" step="20" value="420">
+      </label>
+
+      <div class="button-grid">
+        <button id="pause-toggle" type="button">Pause</button>
+        <button id="reset" type="button">Reset</button>
+        <button id="randomize" type="button">Random</button>
+        <button id="best-view" type="button">Best View</button>
+        <button id="fullscreen-toggle" class="wide-action" type="button">Fullscreen</button>
+      </div>
+
+      <div class="camera-panel" aria-label="Camera controls">
+        <label class="control-row compact-row">
+          <span>View mode</span>
+          <select id="camera-mode">
+            <option value="free">Free View</option>
+            <option value="cinematic">Cinematic</option>
+            <option value="body">Body View</option>
+          </select>
+        </label>
+        <label class="control-row compact-row">
+          <span>Follow Body</span>
+          <select id="follow-body"></select>
+        </label>
+      </div>
+
+      <div class="preset-panel" aria-label="Special solution and perturber controls">
+        <label class="control-row compact-row">
+          <span>Three-body preset</span>
+          <select id="solution-preset">
+            <option value="random">Random chaos</option>
+            <option value="lagrange">Lagrange triangular solution</option>
+            <option value="figure-eight">Figure-eight periodic orbit</option>
+            <option value="euler">Euler collinear solution (unstable demo)</option>
+          </select>
+        </label>
+        <label class="control-row compact-row">
+          <span>Perturber <output id="body-count-value">3/12</output></span>
+          <select id="perturber-select">
+            <option value="mercury">Mercury</option>
+            <option value="venus">Venus</option>
+            <option value="mars">Mars</option>
+            <option value="jupiter" selected>Jupiter</option>
+            <option value="saturn">Saturn</option>
+            <option value="uranus">Uranus</option>
+            <option value="neptune">Neptune</option>
+            <option value="sun">Sun</option>
+            <option value="blackhole">Black hole</option>
+          </select>
+        </label>
+        <button id="placement-toggle" type="button" aria-pressed="false">Click to place</button>
+        <p id="placement-status">Select a perturber, then enable placement</p>
+      </div>
+
+      <div class="music-panel" aria-label="Background music controls">
+        <div class="music-header">
+          <button id="music-toggle" type="button" aria-pressed="false">Music off</button>
+          <p id="music-status">Open-source space BGM ready</p>
+        </div>
+        <label class="control-row compact-row">
+          <span>Volume <output id="volume-value" for="volume">32%</output></span>
+          <input id="volume" type="range" min="0" max="1" step="0.01" value="0.32">
+        </label>
+      </div>
+
+      <label class="toggle-row"><input id="show-trails" type="checkbox" checked> Show trails</label>
+      <label class="toggle-row"><input id="show-lines" type="checkbox" checked> Show gravity lines</label>
+    </section>
+
+    <aside id="metrics-panel" class="metrics-panel" aria-label="Energy and angular momentum">
+      <div><span>Kinetic</span><output id="metric-kinetic">0.000</output></div>
+      <div><span>Potential</span><output id="metric-potential">0.000</output></div>
+      <div><span>Total Energy</span><output id="metric-total">0.000</output></div>
+      <div><span>Drift</span><output id="metric-drift">0.000</output></div>
+      <div><span>Angular Momentum</span><output id="metric-angular">0.000</output></div>
+      <div><span>Bodies</span><output id="metric-bodies">3</output></div>
+    </aside>
+
+    <div id="webgl-error" role="alert" hidden></div>
+  </div>
+</body>
+</html>
