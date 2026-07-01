@@ -93,6 +93,7 @@ const REQUIRED_HUD_KEYS = [
   'status.collisionRestarting',
   'status.randomRegenerated',
   'status.absorbed',
+  'status.blackHoleMerged',
   'status.removedEscapedPerturbers',
   'warning.textureFallback',
   'warning.backgroundFallback'
@@ -132,6 +133,8 @@ describe('i18n helpers', () => {
       .toBe('Black hole absorbed A · mass 14.00');
     expect(translate('zh', 'status.absorbed', { absorbed: 'A', mass: '14.00' }))
       .toBe('黑洞吞噬了 A · 质量 14.00');
+    expect(translate('en', 'status.blackHoleMerged', { absorbed: 'Black hole 2', mass: '24.00' }))
+      .toBe('Black holes merged with Black hole 2 · mass 24.00');
     expect(translate('en', 'perturber.bodyCount', { count: 3, limit: 12 })).toBe('Bodies 3/12');
     expect(translate('es', 'placement.status.active', { preset: 'Jupiter' }))
       .toBe('Click in view to place: Jupiter');

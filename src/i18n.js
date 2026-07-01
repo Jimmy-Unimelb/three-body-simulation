@@ -95,6 +95,7 @@ const dictionaries = {
     'status.collisionRestarting': 'Explosion will restart a new system',
     'status.randomRegenerated': 'Generated a new random three-body system after collision explosion',
     'status.absorbed': 'Black hole absorbed {absorbed} · mass {mass}',
+    'status.blackHoleMerged': 'Black holes merged with {absorbed} · mass {mass}',
     'status.removedEscapedPerturbers': 'Removed escaped perturbers: {bodies}',
     'warning.textureFallback': 'Some textures failed to load; using local fallback materials',
     'warning.backgroundFallback': 'Deep-space background failed to load; using procedural stars'
@@ -185,6 +186,7 @@ const dictionaries = {
     'status.collisionRestarting': '爆炸后重启新系统',
     'status.randomRegenerated': '撞击爆炸后已随机生成新三体',
     'status.absorbed': '黑洞吞噬了 {absorbed} · 质量 {mass}',
+    'status.blackHoleMerged': '黑洞与 {absorbed} 合并 · 质量 {mass}',
     'status.removedEscapedPerturbers': '已移除逃逸扰动体：{bodies}',
     'warning.textureFallback': '部分纹理加载失败，已使用本地回退材质',
     'warning.backgroundFallback': '深空背景加载失败，已使用程序化星空'
@@ -275,6 +277,7 @@ const dictionaries = {
     'status.collisionRestarting': 'La explosión reiniciará un sistema nuevo',
     'status.randomRegenerated': 'Se generó un nuevo sistema aleatorio de tres cuerpos tras la explosión',
     'status.absorbed': 'El agujero negro absorbió {absorbed} · masa {mass}',
+    'status.blackHoleMerged': 'Agujeros negros fusionados con {absorbed} · masa {mass}',
     'status.removedEscapedPerturbers': 'Perturbadores escapados eliminados: {bodies}',
     'warning.textureFallback': 'Algunas texturas no cargaron; usando materiales locales alternativos',
     'warning.backgroundFallback': 'El fondo de espacio profundo no cargó; usando estrellas procedurales'
@@ -365,6 +368,7 @@ const dictionaries = {
     'status.collisionRestarting': '폭발 후 새 시스템으로 재시작',
     'status.randomRegenerated': '충돌 폭발 후 새 무작위 삼체가 생성됨',
     'status.absorbed': '블랙홀이 {absorbed} 흡수 · 질량 {mass}',
+    'status.blackHoleMerged': '블랙홀이 {absorbed}와 병합 · 질량 {mass}',
     'status.removedEscapedPerturbers': '탈출한 섭동체 제거됨: {bodies}',
     'warning.textureFallback': '일부 텍스처 로드 실패, 로컬 대체 재질 사용 중',
     'warning.backgroundFallback': '심우주 배경 로드 실패, 절차적 별 배경 사용 중'
@@ -455,6 +459,7 @@ const dictionaries = {
     'status.collisionRestarting': '爆発後に新しいシステムを再起動します',
     'status.randomRegenerated': '衝突爆発後に新しいランダム三体を生成しました',
     'status.absorbed': 'ブラックホールが {absorbed} を吸収 · 質量 {mass}',
+    'status.blackHoleMerged': 'ブラックホールが {absorbed} と合体 · 質量 {mass}',
     'status.removedEscapedPerturbers': '脱出した摂動体を削除しました: {bodies}',
     'warning.textureFallback': '一部のテクスチャの読み込みに失敗したため、ローカル代替マテリアルを使用しています',
     'warning.backgroundFallback': '深宇宙背景の読み込みに失敗したため、手続き型の星空を使用しています'

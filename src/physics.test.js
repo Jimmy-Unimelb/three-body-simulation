@@ -157,6 +157,29 @@ describe('three-body physics', () => {
     expect(grownBlackHole.velocity.x).toBeCloseTo(((12 * 0.2) + (2 * -0.4)) / 14, 6);
   });
 
+  test('contacting black holes merge into one larger black hole', () => {
+    const state = createDefaultState();
+    const first = addPerturberBody(state, 'blackhole', [0, 0, 0], [0.3, 0, 0]).body;
+    const second = addPerturberBody(state, 'blackhole', [0.4, 0, 0], [-0.1, 0, 0]).body;
+
+    const events = resolveBlackHoleAbsorptions(state);
+
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({
+      kind: 'black-hole-merge',
+      blackHoleName: first.name,
+      absorbedName: second.name,
+      absorbedMass: 12,
+      newMass: 24
+    });
+    expect(state.bodies.filter(isBlackHoleBody)).toHaveLength(1);
+    const merged = state.bodies.find(isBlackHoleBody);
+    expect(merged.name).toBe(first.name);
+    expect(merged.mass).toBeCloseTo(24, 6);
+    expect(merged.velocity.x).toBeCloseTo(((12 * 0.3) + (12 * -0.1)) / 24, 6);
+    expect(merged.position.x).toBeCloseTo(((12 * 0) + (12 * 0.4)) / 24, 6);
+  });
+
   test('black hole absorption leaves non-contacting bodies in the system', () => {
     const state = createDefaultState();
     addPerturberBody(state, 'blackhole', [60, 0, 0], [0, 0, 0]);

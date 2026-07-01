@@ -67,6 +67,7 @@ if (!container || !window.WebGLRenderingContext) {
 function startApp() {
   const COLLISION_EFFECT_DURATION = 1.35;
   const COLLISION_RESTART_DELAY = 1.7;
+  const GRAVITATIONAL_WAVE_DURATION = 1.85;
   const ESCAPE_MARKER_SCALE = 1.45;
   const PERTURBER_ESCAPE_DISTANCE = 96;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
@@ -685,6 +686,11 @@ function startApp() {
   }
 
   function createAbsorptionEffect(event) {
+    if (event.kind === 'black-hole-merge') {
+      createGravitationalWaveEffect(event);
+      return;
+    }
+
     const group = new THREE.Group();
     group.position.set(event.position.x, event.position.y, event.position.z);
 
@@ -720,6 +726,69 @@ function startApp() {
       particles,
       startedAt: state.elapsed,
       duration: 1.1
+    });
+  }
+
+  function createGravitationalWaveEffect(event) {
+    const group = new THREE.Group();
+    group.position.set(event.position.x, event.position.y, event.position.z);
+    const baseRadius = Math.max(1.1, getBodyRadius(event.newMass) * 0.95);
+    const colors = [0xdbeafe, 0x93c5fd, 0x38bdf8];
+    const rings = colors.map((color, index) => {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(baseRadius * (1 + index * 0.18), 0.026 + index * 0.012, 10, 128),
+        new THREE.MeshBasicMaterial({
+          color,
+          transparent: true,
+          opacity: 0.78 - index * 0.12,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      );
+      group.add(ring);
+      return ring;
+    });
+
+    const particleCount = 84;
+    const particlePositions = new Float32Array(particleCount * 3);
+    const velocities = [];
+    const random = createSeededRandom(Math.round(event.newMass * 1000) + 76);
+    for (let i = 0; i < particleCount; i += 1) {
+      const angle = random() * Math.PI * 2;
+      const radius = baseRadius * (0.42 + random() * 0.38);
+      particlePositions[i * 3] = Math.cos(angle) * radius;
+      particlePositions[i * 3 + 1] = (random() - 0.5) * baseRadius * 0.18;
+      particlePositions[i * 3 + 2] = Math.sin(angle) * radius;
+      velocities.push(new THREE.Vector3(
+        Math.cos(angle) * (2.6 + random() * 2.4),
+        (random() - 0.5) * 0.75,
+        Math.sin(angle) * (2.6 + random() * 2.4)
+      ));
+    }
+
+    const particles = new THREE.Points(
+      new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(particlePositions, 3)),
+      new THREE.PointsMaterial({
+        color: 0xbfefff,
+        size: 0.16,
+        map: starTexture,
+        transparent: true,
+        opacity: 0.82,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+
+    group.add(particles);
+    scene.add(group);
+    endingEffects.absorptions.push({
+      type: 'black-hole-merge',
+      group,
+      rings,
+      particles,
+      velocities,
+      startedAt: state.elapsed,
+      duration: GRAVITATIONAL_WAVE_DURATION
     });
   }
 
@@ -788,13 +857,7 @@ function startApp() {
       endingEffects.escape = null;
     }
 
-    endingEffects.absorptions.forEach((effect) => {
-      effect.ring.geometry.dispose();
-      effect.ring.material.dispose();
-      effect.particles.geometry.dispose();
-      effect.particles.material.dispose();
-      scene.remove(effect.group);
-    });
+    endingEffects.absorptions.forEach(disposeAbsorptionEffect);
     endingEffects.absorptions.length = 0;
   }
 
@@ -891,20 +954,47 @@ function startApp() {
     endingEffects.absorptions = endingEffects.absorptions.filter((effect) => {
       const progress = Math.min(1, (state.elapsed - effect.startedAt) / effect.duration);
       const fade = 1 - progress;
-      effect.ring.scale.setScalar(1 + progress * 4.8);
-      effect.ring.quaternion.copy(camera.quaternion);
-      effect.ring.material.opacity = 0.88 * fade;
+      if (effect.type === 'black-hole-merge') {
+        effect.rings.forEach((ring, index) => {
+          ring.scale.setScalar(1 + progress * (7.5 + index * 3.6));
+          ring.quaternion.copy(camera.quaternion);
+          ring.material.opacity = (0.76 - index * 0.14) * fade;
+        });
+        const positions = effect.particles.geometry.attributes.position.array;
+        effect.velocities.forEach((velocity, index) => {
+          positions[index * 3] += velocity.x * 0.012;
+          positions[index * 3 + 1] += velocity.y * 0.012;
+          positions[index * 3 + 2] += velocity.z * 0.012;
+        });
+        effect.particles.geometry.attributes.position.needsUpdate = true;
+      } else {
+        effect.ring.scale.setScalar(1 + progress * 4.8);
+        effect.ring.quaternion.copy(camera.quaternion);
+        effect.ring.material.opacity = 0.88 * fade;
+      }
       effect.particles.material.opacity = 0.9 * fade;
 
       if (progress < 1) return true;
 
-      effect.ring.geometry.dispose();
-      effect.ring.material.dispose();
-      effect.particles.geometry.dispose();
-      effect.particles.material.dispose();
-      scene.remove(effect.group);
+      disposeAbsorptionEffect(effect);
       return false;
     });
+  }
+
+  function disposeAbsorptionEffect(effect) {
+    if (effect.rings) {
+      effect.rings.forEach((ring) => {
+        ring.geometry.dispose();
+        ring.material.dispose();
+      });
+    }
+    if (effect.ring) {
+      effect.ring.geometry.dispose();
+      effect.ring.material.dispose();
+    }
+    effect.particles.geometry.dispose();
+    effect.particles.material.dispose();
+    scene.remove(effect.group);
   }
 
   function syncBodies() {
@@ -1694,7 +1784,10 @@ function startApp() {
           updateMetricsPanel(true);
           absorptionEvents.forEach(createAbsorptionEffect);
           const lastEvent = absorptionEvents[absorptionEvents.length - 1];
-          setLocalizedStatusMessage('status.absorbed', {
+          const statusKey = lastEvent.kind === 'black-hole-merge'
+            ? 'status.blackHoleMerged'
+            : 'status.absorbed';
+          setLocalizedStatusMessage(statusKey, {
             absorbed: lastEvent.absorbedName,
             mass: lastEvent.newMass.toFixed(2)
           });

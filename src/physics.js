@@ -79,7 +79,7 @@ export function resolveBlackHoleAbsorptions(state, options = {}) {
       const second = state.bodies[j];
       const firstIsBlackHole = isBlackHoleBody(first);
       const secondIsBlackHole = isBlackHoleBody(second);
-      if (firstIsBlackHole === secondIsBlackHole) continue;
+      if (!firstIsBlackHole && !secondIsBlackHole) continue;
 
       const blackHole = firstIsBlackHole ? first : second;
       const absorbed = firstIsBlackHole ? second : first;
@@ -100,6 +100,7 @@ export function resolveBlackHoleAbsorptions(state, options = {}) {
       blackHole.mass = newMass;
       absorbedIndexes.add(absorbedIndex);
       events.push({
+        kind: firstIsBlackHole && secondIsBlackHole ? 'black-hole-merge' : 'absorption',
         blackHoleName: blackHole.name,
         absorbedName: absorbed.name,
         absorbedMass: absorbed.mass,
