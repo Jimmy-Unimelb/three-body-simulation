@@ -79,6 +79,7 @@ function detectEscape(state, options) {
   const center = getSystemCenter(state);
 
   for (const body of state.bodies) {
+    if (body.role === 'perturber') continue;
     const offset = body.position.clone().sub(center);
     if (offset.length() <= escapeDistance) continue;
 

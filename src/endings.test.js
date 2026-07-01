@@ -102,6 +102,26 @@ describe('ending detection', () => {
     });
   });
 
+  test('ignores escaping perturbers as terminal endings', async () => {
+    const endings = await loadEndingsModule();
+    const state = createState([
+      createBody({ name: 'A', mass: 50, position: [-5, 0, 0] }),
+      createBody({ name: 'B', mass: 50, position: [5, 0, 0] }),
+      {
+        ...createBody({ name: '黑洞 3', mass: 24, position: [50, 0, 0], velocity: [1.5, 0, 0] }),
+        role: 'perturber',
+        presetKey: 'blackhole'
+      }
+    ], 9.75);
+
+    const result = endings.detectEnding(state, endings.createEndingState(), {
+      escapeDistance: 20,
+      escapeVelocityDot: 0.1
+    });
+
+    expect(result).toEqual({ type: 'ongoing' });
+  });
+
   test('does not detect escape when the far body moves inward', async () => {
     const endings = await loadEndingsModule();
     const state = createState([
