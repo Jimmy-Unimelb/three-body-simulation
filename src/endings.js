@@ -16,6 +16,19 @@ export function clearEndingState(endingState) {
   return endingState;
 }
 
+export function reconcileEndingState(state, endingState) {
+  if (endingState.type !== 'escape') {
+    return endingState;
+  }
+
+  const escapedBody = state.bodies.find((body) => body.name === endingState.body);
+  if (escapedBody?.role === 'perturber') {
+    return clearEndingState(endingState);
+  }
+
+  return endingState;
+}
+
 export function detectEnding(state, endingState, options = {}) {
   if (endingState.type !== 'ongoing') {
     return endingState;

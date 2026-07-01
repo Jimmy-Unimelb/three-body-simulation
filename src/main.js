@@ -17,7 +17,12 @@ import {
   THREE_BODY_PRESETS,
   trimTrails
 } from './physics.js';
-import { clearEndingState, createEndingState, detectEnding } from './endings.js';
+import {
+  clearEndingState,
+  createEndingState,
+  detectEnding,
+  reconcileEndingState
+} from './endings.js';
 import { computeBestViewFrame } from './view.js';
 import {
   CAMERA_MODES,
@@ -1774,6 +1779,13 @@ function startApp() {
         stepSimulation(state, dt);
       }
       trimTrails(state, trailLength);
+      const endingTypeBeforeReconcile = endingState.type;
+      reconcileEndingState(state, endingState);
+      if (endingTypeBeforeReconcile !== 'ongoing' && endingState.type === 'ongoing') {
+        clearEndingVisuals();
+        refreshHud();
+        setLocalizedStatusMessage('app.status.running');
+      }
       if (endingState.type === 'ongoing') {
         const absorptionEvents = resolveBlackHoleAbsorptions(state);
         if (absorptionEvents.length > 0) {

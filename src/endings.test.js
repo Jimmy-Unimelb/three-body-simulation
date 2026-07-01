@@ -152,6 +152,52 @@ describe('ending detection', () => {
     expect(cleared).toEqual({ type: 'ongoing' });
   });
 
+  test('releases a stale perturber escape ending back to ongoing', async () => {
+    const endings = await loadEndingsModule();
+    const staleEnding = {
+      type: 'escape',
+      body: '黑洞 3',
+      triggeredAt: 9.75
+    };
+    const state = createState([
+      createBody({ name: 'A', position: [-5, 0, 0] }),
+      createBody({ name: 'B', position: [5, 0, 0] }),
+      {
+        ...createBody({ name: '黑洞 3', mass: 24, position: [50, 0, 0], velocity: [1.5, 0, 0] }),
+        role: 'perturber',
+        presetKey: 'blackhole'
+      }
+    ]);
+
+    const result = endings.reconcileEndingState(state, staleEnding);
+
+    expect(result).toBe(staleEnding);
+    expect(result).toEqual({ type: 'ongoing' });
+  });
+
+  test('preserves a primary body escape ending', async () => {
+    const endings = await loadEndingsModule();
+    const escapeEnding = {
+      type: 'escape',
+      body: 'C',
+      triggeredAt: 9.75
+    };
+    const state = createState([
+      createBody({ name: 'A', position: [-5, 0, 0] }),
+      createBody({ name: 'B', position: [5, 0, 0] }),
+      createBody({ name: 'C', position: [50, 0, 0], velocity: [1.5, 0, 0] })
+    ]);
+
+    const result = endings.reconcileEndingState(state, escapeEnding);
+
+    expect(result).toBe(escapeEnding);
+    expect(result).toEqual({
+      type: 'escape',
+      body: 'C',
+      triggeredAt: 9.75
+    });
+  });
+
   test('preserves an existing ending until reset', async () => {
     const endings = await loadEndingsModule();
     const existing = {
