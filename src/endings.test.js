@@ -102,6 +102,23 @@ describe('ending detection', () => {
     });
   });
 
+  test('does not re-detect ignored escape bodies', async () => {
+    const endings = await loadEndingsModule();
+    const state = createState([
+      createBody({ name: 'A', position: [-5, 0, 0] }),
+      createBody({ name: 'B', position: [5, 0, 0] }),
+      createBody({ name: 'C', position: [50, 0, 0], velocity: [1.5, 0, 0] })
+    ], 9.75);
+
+    const result = endings.detectEnding(state, endings.createEndingState(), {
+      escapeDistance: 20,
+      escapeVelocityDot: 0.1,
+      ignoredEscapes: new Set(['C'])
+    });
+
+    expect(result).toEqual({ type: 'ongoing' });
+  });
+
   test('ignores escaping perturbers as terminal endings', async () => {
     const endings = await loadEndingsModule();
     const state = createState([
@@ -152,7 +169,7 @@ describe('ending detection', () => {
     expect(cleared).toEqual({ type: 'ongoing' });
   });
 
-  test('releases a stale perturber escape ending back to ongoing', async () => {
+  test('releases a stale escape ending back to ongoing', async () => {
     const endings = await loadEndingsModule();
     const staleEnding = {
       type: 'escape',
@@ -175,7 +192,7 @@ describe('ending detection', () => {
     expect(result).toEqual({ type: 'ongoing' });
   });
 
-  test('preserves a primary body escape ending', async () => {
+  test('releases a primary body escape ending back to ongoing', async () => {
     const endings = await loadEndingsModule();
     const escapeEnding = {
       type: 'escape',
@@ -191,11 +208,7 @@ describe('ending detection', () => {
     const result = endings.reconcileEndingState(state, escapeEnding);
 
     expect(result).toBe(escapeEnding);
-    expect(result).toEqual({
-      type: 'escape',
-      body: 'C',
-      triggeredAt: 9.75
-    });
+    expect(result).toEqual({ type: 'ongoing' });
   });
 
   test('preserves an existing ending until reset', async () => {

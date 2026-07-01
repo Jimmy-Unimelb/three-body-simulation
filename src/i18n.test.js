@@ -139,6 +139,7 @@ describe('i18n helpers', () => {
     expect(translate('es', 'placement.status.active', { preset: 'Jupiter' }))
       .toBe('Click in view to place: Jupiter');
     expect(translate('zh', 'label.escapeBody', { body: '木星' })).toBe('逃逸 木星');
+    expect(translate('en', 'status.escape', { body: 'C' })).toBe('Escape event: body C escaped');
     expect(translate('en', 'status.presetLoaded', { preset: 'Figure-eight periodic orbit' }))
       .toBe('Loaded: Figure-eight periodic orbit');
     expect(translate('zh', 'placement.status.limitWithCount', { limit: 12 })).toBe('扰动体数量已达上限：12');

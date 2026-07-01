@@ -21,12 +21,7 @@ export function reconcileEndingState(state, endingState) {
     return endingState;
   }
 
-  const escapedBody = state.bodies.find((body) => body.name === endingState.body);
-  if (escapedBody?.role === 'perturber') {
-    return clearEndingState(endingState);
-  }
-
-  return endingState;
+  return clearEndingState(endingState);
 }
 
 export function detectEnding(state, endingState, options = {}) {
@@ -89,10 +84,12 @@ function detectEscape(state, options) {
   const escapeVelocityDot = Number.isFinite(options.escapeVelocityDot)
     ? options.escapeVelocityDot
     : DEFAULT_ESCAPE_VELOCITY_DOT;
+  const ignoredEscapes = options.ignoredEscapes ?? new Set();
   const center = getSystemCenter(state);
 
   for (const body of state.bodies) {
     if (body.role === 'perturber') continue;
+    if (ignoredEscapes.has?.(body.name) || ignoredEscapes.includes?.(body.name)) continue;
     const offset = body.position.clone().sub(center);
     if (offset.length() <= escapeDistance) continue;
 

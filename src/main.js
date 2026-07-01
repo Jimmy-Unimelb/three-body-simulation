@@ -111,6 +111,7 @@ function startApp() {
   const audioController = createSpaceAudio();
   let musicEnabled = false;
   const endingState = createEndingState();
+  const highlightedEscapes = new Set();
   const dropRaycaster = new THREE.Raycaster();
   const pointerNdc = new THREE.Vector2();
   const dropPlane = new THREE.Plane();
@@ -1149,6 +1150,7 @@ function startApp() {
   function resetVisualObjects() {
     rebuildVisualObjects();
     clearEndingState(endingState);
+    highlightedEscapes.clear();
   }
 
   function updateBodyScale(index) {
@@ -1782,7 +1784,6 @@ function startApp() {
       const endingTypeBeforeReconcile = endingState.type;
       reconcileEndingState(state, endingState);
       if (endingTypeBeforeReconcile !== 'ongoing' && endingState.type === 'ongoing') {
-        clearEndingVisuals();
         refreshHud();
         setLocalizedStatusMessage('app.status.running');
       }
@@ -1817,9 +1818,14 @@ function startApp() {
         });
       }
       const previousType = endingState.type;
-      detectEnding(state, endingState, {});
+      detectEnding(state, endingState, { ignoredEscapes: highlightedEscapes });
       if (previousType === 'ongoing' && endingState.type !== 'ongoing') {
         triggerEndingEffects(endingState);
+        if (endingState.type === 'escape') {
+          highlightedEscapes.add(endingState.body);
+          clearEndingState(endingState);
+          refreshHud();
+        }
       }
     }
     updateMetricsPanel();
